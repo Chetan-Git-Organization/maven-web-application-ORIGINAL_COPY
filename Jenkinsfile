@@ -1,54 +1,57 @@
 node
- {
-  
-  def mavenHome = tool name: "maven3.6.2"
-  
-      echo "GitHub BranhName ${env.BRANCH_NAME}"
-      echo "Jenkins Job Number ${env.BUILD_NUMBER}"
-      echo "Jenkins Node Name ${env.NODE_NAME}"
-  
-      echo "Jenkins Home ${env.JENKINS_HOME}"
-      echo "Jenkins URL ${env.JENKINS_URL}"
-      echo "JOB Name ${env.JOB_NAME}"
-  
-   properties([[$class: 'JiraProjectProperty'], buildDiscarder(logRotator(artifactDaysToKeepStr: '', artifactNumToKeepStr: '2', daysToKeepStr: '', numToKeepStr: '2')), pipelineTriggers([pollSCM('* * * * *')])])
-  
-  stage("CheckOutCodeGit")
-  {
-   git branch: 'development', credentialsId: '65fb834f-a83b-4fe7-8e11-686245c47a65', url: 'https://github.com/MithunTechnologiesDevOps/maven-web-application.git'
- }
- 
- stage("Build")
- {
- sh "${mavenHome}/bin/mvn clean package"
- }
- 
-  /*
- stage("ExecuteSonarQubeReport")
- {
- sh "${mavenHome}/bin/mvn sonar:sonar"
- }
- 
- stage("UploadArtifactsintoNexus")
- {
- sh "${mavenHome}/bin/mvn deploy"
- }
- 
-  stage("DeployAppTomcat")
- {
-  sshagent(['423b5b58-c0a3-42aa-af6e-f0affe1bad0c']) {
-    sh "scp -o StrictHostKeyChecking=no target/maven-web-application.war  ec2-user@15.206.91.239:/opt/apache-tomcat-9.0.34/webapps/" 
-  }
- }
- 
- stage('EmailNotification')
- {
- mail bcc: 'devopstrainingblr@gmail.com', body: '''Build is over
+{
+ def mvnHome = tool 'Maven-3.10.3'
+properties([buildDiscarder(logRotator(artifactDaysToKeepStr: '', artifactNumToKeepStr: '9', daysToKeepStr: '', numToKeepStr: '9')), pipelineTriggers([pollSCM('* * * * *')])])
 
- Thanks,
- Mithun Technologies,
- 9980923226.''', cc: 'devopstrainingblr@gmail.com', from: '', replyTo: '', subject: 'Build is over!!', to: 'devopstrainingblr@gmail.com'
+
+
+stage ('git check out code')   
+{
+git credentialsId: 'f2fbafe2-5e58-4a13-97c0-537d909ae6eb', url: 'https://github.com/Chetan-Git-Organization/maven-web-application-ORIGINAL_COPY.git'
+}    
+
+
+
+stage ('maven build')
+{
+sh "${mvnHome}/bin/mvn clean package"
+}   
+
+
+stage ('execute sonar report')
+{
+sh "${mvnHome}/bin/mvn sonar:sonar"
+}   
+
+
+stage ('upload artifact into nexus repo')
+{
+sh "${mvnHome}/bin/mvn deploy"
+} 
+
+
+
+stage ('deploy Application into tomcat')
+{
+sshagent(credentials: ['TomcatServerPrivateKey'], executable: '') 
+{
+ sh "scp -o StrictHostKeyChecking=no target/maven-web-application.war tomcat@192.168.50.5:/opt/apache-tomcat-9.0.37/webapps/"   
+}
+}
+
+
+
+stage ('Send Email Notification to StakeHolders') 
+{
+emailext body: 'build executed success ', subject: 'build result', to: 'chetan.devops9@gmail.com'
  }
- */
- 
- }
+
+
+
+
+
+} 
+
+
+
+
